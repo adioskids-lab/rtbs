@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RTBS Activity Calendar — คณะบริหารธุรกิจ มทร.ธัญบุรี</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.6.0/dist/tabler-icons.min.css">
+<style>
+/* ===== RESET & BASE ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; }
+body {
+  font-family: 'Sarabun', sans-serif;
+  background: #f0f2f7;
+  color: #1a1a2e;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ===== COLOR SYSTEM ===== */
+:root {
+  --navy:        #1a3057;
+  --navy-mid:    #2a4a7f;
+  --navy-light:  #dce6f5;
+  --navy-pale:   #eef3fb;
+  --gold:        #c8960c;
+  --gold-mid:    #e8aa14;
+  --gold-light:  #fdf4d8;
+  --gold-pale:   #fffbf0;
+  --white:       #ffffff;
+  --surface:     #f0f2f7;
+  --card:        #ffffff;
+  --border:      rgba(26,48,87,0.12);
+  --border-mid:  rgba(26,48,87,0.22);
+  --text-primary:   #1a1a2e;
+  --text-secondary: #5a6478;
+  --text-muted:     #8a94a8;
+  --tag-project:    #dce6f5;
+  --tag-project-t:  #1a3057;
+  --tag-exam:       #fde8e8;
+  --tag-exam-t:     #7f1d1d;
+  --tag-activity:   #dcf5e8;
+  --tag-activity-t: #1a5733;
+  --tag-holiday:    #fce8fb;
+  --tag-holiday-t:  #5c1a6e;
+  --red:            #e24b4a;
+  --green:          #2ecc71;
+  --radius-sm:  6px;
+  --radius-md:  10px;
+  --radius-lg:  14px;
+  --shadow-sm:  0 1px 3px rgba(26,48,87,0.08);
+  --shadow-md:  0 4px 16px rgba(26,48,87,0.10);
+}
+
+/* ===== LAYOUT ===== */
+.app-wrapper {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0;
+}
+
+/* ===== HEADER ===== */
+.app-header {
+  background: var(--navy);
+  padding: 1rem 1.5rem 0;
+}
+.header-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 1rem;
+}
+.header-logo {
+  width: 46px; height: 46px;
+  background: var(--gold);
+  border-radius: var(--radius-md);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; color: var(--navy);
+  flex-shrink: 0;
+}
+.header-text h1 {
+  font-size: 16px; font-weight: 600; color: #fff; line-height: 1.3;
+}
+.header-text p {
+  font-size: 12px; color: rgba(255,255,255,0.5); margin-top: 2px;
+}
+.header-right { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.live-badge {
+  display: flex; align-items: center; gap: 5px;
+  background: rgba(200,150,12,0.18);
+  border: 0.5px solid rgba(200,150,12,0.45);
+  border-radius: 20px; padding: 3px 10px;
+  font-size: 11px; color: #f0c84a;
+}
+.live-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: #f0c84a;
+  animation: pulse 2s infinite;
+}
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+.sync-info {
+  font-size: 10px; color: rgba(255,255,255,0.35);
+  display: flex; align-items: center; gap: 4px;
+}
+
+/* ===== TAB BAR ===== */
+.tab-bar {
+  display: flex;
+  gap: 0;
+  padding: 0;
+  border-top: 0.5px solid rgba(255,255,255,0.08);
+  overflow-x: auto;
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.tab-bar::-webkit-scrollbar { display: none; }
+.tab-btn {
+  background: none; border: none;
+  padding: 10px 18px;
+  font-size: 13px; color: rgba(255,255,255,0.45);
+  cursor: pointer; position: relative;
+  transition: color 0.2s;
+  font-family: 'Sarabun', sans-serif;
+  display: flex; align-items: center; gap: 6px;
+  white-space: nowrap; flex-shrink: 0;
+}
+.tab-btn:hover { color: rgba(255,255,255,0.75); }
+.tab-btn.active { color: #fff; }
+.tab-btn.active::after {
+  content: '';
+  position: absolute; bottom: 0; left: 0; right: 0;
+  height: 2.5px; background: var(--gold);
+  border-radius: 2px 2px 0 0;
+}
+.tab-btn i { font-size: 15px; }
+
+/* ===== SYNC BAR ===== */
+.sync-bar {
+  background: var(--gold-pale);
+  border-bottom: 1px solid rgba(200,150,12,0.2);
+  padding: 7px 1.5rem;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px;
+}
+.sync-bar-text {
+  font-size: 12px; color: #7a5800;
+  display: flex; align-items: center; gap: 6px;
+}
+.sync-bar-text i { font-size: 13px; }
+.sync-btn {
+  background: var(--gold); border: none;
+  border-radius: var(--radius-sm);
+  padding: 5px 14px;
+  font-size: 12px; font-family: 'Sarabun', sans-serif;
+  cursor: pointer; color: var(--navy); font-weight: 600;
+  display: flex; align-items: center; gap: 5px;
+  transition: background 0.15s;
+}
+.sync-btn:hover { background: var(--gold-mid); }
+.sync-btn i { font-size: 13px; }
+.sync-btn.loading i { animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ===== TAB CONTENT ===== */
+.tab-content { display: none; animation: fadeIn 0.2s ease; }
+.tab-content.active { display: block; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(4px)} to{opacity:1;transform:translateY(0)} }
+
+/* ===== STAT CARDS ===== */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  padding: 1.25rem 1.5rem;
+}
+.stat-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  box-shadow: var(--shadow-sm);
+}
+.stat-label {
+  font-size: 11px; color: var(--text-secondary);
+  margin-bottom: 8px;
+  display: flex; align-items: center; gap: 5px;
+  font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em;
+}
+.stat-label i { font-size: 14px; }
+.stat-value { font-size: 28px; font-weight: 600; color: var(--navy); line-height: 1; }
+.stat-sub { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+
+/* ===== SECTION HEADER ===== */
+.section-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 1.5rem; margin-bottom: 10px;
+}
+.section-title {
+  font-size: 11px; font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase; letter-spacing: 0.07em;
+  display: flex; align-items: center; gap: 6px;
+}
+.section-title i { font-size: 13px; }
+.section-link {
+  font-size: 11px; color: var(--navy-mid);
+  cursor: pointer; text-decoration: none;
+  display: flex; align-items: center; gap: 3px;
+}
+
+/* ===== EVENT CARDS ===== */
+.events-list { padding: 0 1.5rem 1.5rem; display: flex; flex-direction: column; gap: 8px; }
+.event-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  display: flex; align-items: flex-start; gap: 14px;
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow 0.15s, border-color 0.15s;
+  cursor: pointer;
+}
+.event-card:hover {
+  box-shadow: var(--shadow-md);
+  border-color: var(--border-mid);
+}
+.event-date-col { flex-shrink: 0; text-align: center; min-width: 42px; }
+.date-month {
+  font-size: 9px; font-weight: 600;
+  background: var(--navy);
+  color: #fff;
+  padding: 2px 5px;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  text-align: center; letter-spacing: 0.03em;
+}
+.date-year {
+  font-size: 17px; font-weight: 600;
+  color: var(--navy);
+  background: var(--navy-light);
+  padding: 4px 6px;
+  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+  text-align: center; line-height: 1;
+}
+.event-body { flex: 1; min-width: 0; }
+.event-title {
+  font-size: 13.5px; font-weight: 500;
+  color: var(--text-primary); line-height: 1.45;
+  margin-bottom: 6px;
+}
+.event-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.event-tag {
+  font-size: 10px; font-weight: 600;
+  padding: 2px 8px; border-radius: 20px;
+  letter-spacing: 0.02em;
+}
+.tag-project  { background: var(--tag-project);  color: var(--tag-project-t); }
+.tag-exam     { background: var(--tag-exam);     color: var(--tag-exam-t); }
+.tag-activity { background: var(--tag-activity); color: var(--tag-activity-t); }
+.tag-holiday  { background: var(--tag-holiday);  color: var(--tag-holiday-t); }
+.event-budget {
+  font-size: 11px; color: #7a5800;
+  background: var(--gold-light);
+  padding: 2px 7px; border-radius: 20px;
+  display: flex; align-items: center; gap: 3px;
+}
+.event-budget i { font-size: 11px; }
+.event-footer {
+  margin-top: 5px;
+  font-size: 11px; color: var(--text-muted);
+  display: flex; align-items: center; gap: 12px;
+}
+.event-footer span { display: flex; align-items: center; gap: 4px; }
+.event-footer i { font-size: 12px; }
+
+/* ===== SEARCH TAB ===== */
+.search-area { padding: 1.25rem 1.5rem 0.5rem; }
+.search-wrap { position: relative; }
+.search-wrap i.search-icon {
+  position: absolute; left: 13px; top: 50%;
+  transform: translateY(-50%);
+  font-size: 16px; color: var(--text-muted); pointer-events: none;
+}
+.search-input {
+  width: 100%; padding: 10px 14px 10px 40px;
+  border: 1px solid var(--border-mid);
+  border-radius: var(--radius-md);
+  font-size: 14px; font-family: 'Sarabun', sans-serif;
+  background: var(--card); color: var(--text-primary);
+  outline: none; transition: border-color 0.15s;
+  box-shadow: var(--shadow-sm);
+}
+.search-input:focus { border-color: var(--navy-mid); }
+.search-input::placeholder { color: var(--text-muted); }
+.filter-row { display: flex; gap: 7px; padding: 0.75rem 1.5rem 0.5rem; flex-wrap: wrap; }
+.chip {
+  padding: 5px 14px; border-radius: 20px;
+  border: 1px solid var(--border-mid);
+  background: var(--card);
+  font-size: 12px; cursor: pointer;
+  font-family: 'Sarabun', sans-serif;
+  color: var(--text-secondary);
+  transition: all 0.15s; font-weight: 500;
+}
+.chip:hover { border-color: var(--navy); color: var(--navy); }
+.chip.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+.results-meta {
+  padding: 0 1.5rem 0.75rem;
+  font-size: 12px; color: var(--text-muted);
+  display: flex; align-items: center; gap: 5px;
+}
+.results-meta strong { color: var(--text-secondary); }
+
+/* ===== CALENDAR TAB ===== */
+.cal-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1rem 1.5rem 0.75rem;
+}
+.cal-nav-btn {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  width: 34px; height: 34px;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  color: var(--text-primary); font-size: 15px;
+  transition: background 0.15s;
+  box-shadow: var(--shadow-sm);
+}
+.cal-nav-btn:hover { background: var(--navy-pale); border-color: var(--navy); color: var(--navy); }
+.cal-title { font-size: 15px; font-weight: 600; color: var(--text-primary); }
+.cal-grid-wrap { padding: 0 1.5rem; }
+.cal-weekdays {
+  display: grid; grid-template-columns: repeat(7,1fr);
+  margin-bottom: 6px;
+}
+.cal-wday {
+  text-align: center; font-size: 10px; font-weight: 600;
+  color: var(--text-muted); padding: 4px 0;
+  text-transform: uppercase; letter-spacing: 0.05em;
+}
+.cal-days { display: grid; grid-template-columns: repeat(7,1fr); gap: 4px; }
+.cal-day {
+  min-height: 60px; border-radius: var(--radius-sm);
+  padding: 5px 6px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: all 0.15s;
+  position: relative;
+}
+.cal-day:hover { border-color: var(--navy); background: var(--navy-pale); }
+.cal-day.empty { background: transparent; border-color: transparent; cursor: default; }
+.cal-day.empty:hover { background: transparent; border-color: transparent; }
+.cal-day.today { border-color: var(--navy); border-width: 2px; }
+.cal-day.today .cal-day-num { color: var(--navy); font-weight: 600; }
+.cal-day.has-events { background: var(--navy-pale); border-color: rgba(26,48,87,0.2); }
+.cal-day.is-holiday { background: #fef0fb; border-color: rgba(136,14,79,0.15); }
+.cal-day.selected { border-color: var(--navy); background: var(--navy); }
+.cal-day.selected .cal-day-num { color: #fff; }
+.cal-day-num { font-size: 12px; font-weight: 500; color: var(--text-primary); }
+.cal-day.is-sunday .cal-day-num { color: #c0392b; }
+.cal-day.is-saturday .cal-day-num { color: var(--navy-mid); }
+.cal-dot-row { display: flex; gap: 2px; flex-wrap: wrap; margin-top: 4px; }
+.dot { width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; }
+.dot-project  { background: var(--navy); }
+.dot-exam     { background: var(--red); }
+.dot-activity { background: #27ae60; }
+.dot-holiday  { background: var(--gold); }
+.cal-day.selected .dot { opacity: 0.7; }
+
+.cal-popup {
+  margin: 1rem 1.5rem;
+  background: var(--card);
+  border: 1px solid var(--border-mid);
+  border-left: 3px solid var(--navy);
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+  box-shadow: var(--shadow-md);
+}
+.cal-popup-title {
+  font-size: 12px; font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 10px;
+  display: flex; align-items: center; gap: 6px;
+}
+.cal-popup-title i { font-size: 14px; color: var(--navy); }
+.cal-event-row {
+  display: flex; align-items: flex-start; gap: 8px;
+  padding: 5px 0;
+  border-bottom: 0.5px solid var(--border);
+  font-size: 13px; color: var(--text-primary);
+}
+.cal-event-row:last-child { border-bottom: none; }
+.cal-event-dot { width: 7px; height: 7px; border-radius: 50%; margin-top: 5px; flex-shrink: 0; }
+
+.cal-legend {
+  display: flex; gap: 16px; flex-wrap: wrap;
+  padding: 0 1.5rem 1.5rem;
+}
+.cal-legend-item {
+  display: flex; align-items: center; gap: 5px;
+  font-size: 11px; color: var(--text-muted);
+}
+
+/* ===== BUDGET TAB ===== */
+.budget-area { padding: 1.25rem 1.5rem 1.5rem; }
+.budget-hero {
+  background: var(--navy);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1.25rem;
+  display: flex; align-items: flex-start; justify-content: space-between;
+}
+.budget-hero-left .label {
+  font-size: 11px; color: rgba(255,255,255,0.45);
+  text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600;
+  margin-bottom: 6px;
+}
+.budget-hero-left .amount {
+  font-size: 30px; font-weight: 600; color: var(--gold-mid);
+  line-height: 1;
+}
+.budget-hero-left .sub {
+  font-size: 11px; color: rgba(255,255,255,0.35); margin-top: 5px;
+}
+.budget-donut-wrap { position: relative; width: 80px; height: 80px; }
+.budget-donut-wrap canvas { display: block; }
+
+.budget-list { display: flex; flex-direction: column; gap: 8px; }
+.budget-row {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  box-shadow: var(--shadow-sm);
+}
+.budget-row-top {
+  display: flex; justify-content: space-between;
+  align-items: baseline; margin-bottom: 7px; gap: 8px;
+}
+.budget-row-name {
+  font-size: 12.5px; font-weight: 500;
+  color: var(--text-primary);
+  flex: 1; min-width: 0;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.budget-row-amt {
+  font-size: 12.5px; font-weight: 600;
+  color: var(--navy); white-space: nowrap;
+}
+.bar-track {
+  height: 5px; background: var(--navy-light);
+  border-radius: 3px; overflow: hidden;
+}
+.bar-fill {
+  height: 100%; background: var(--navy);
+  border-radius: 3px; transition: width 0.6s ease;
+}
+.budget-row-meta {
+  margin-top: 5px;
+  font-size: 10px; color: var(--text-muted);
+  display: flex; gap: 10px;
+}
+
+/* ===== EMPTY STATE ===== */
+.empty-state {
+  text-align: center; padding: 3rem 1.5rem;
+  color: var(--text-muted);
+}
+.empty-state i { font-size: 40px; margin-bottom: 12px; opacity: 0.3; display: block; }
+.empty-state p { font-size: 13px; }
+
+/* ===== FOOTER ===== */
+.app-footer {
+  text-align: center; padding: 1rem;
+  font-size: 11px; color: var(--text-muted);
+  border-top: 1px solid var(--border);
+  margin-top: 1rem;
+}
+
+/* ===== TOAST ===== */
+#toast {
+  position: fixed; bottom: 24px; right: 24px;
+  background: var(--navy);
+  color: #fff; font-size: 13px;
+  padding: 10px 18px; border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  opacity: 0; transform: translateY(10px);
+  transition: all 0.25s ease;
+  pointer-events: none; z-index: 999;
+  display: flex; align-items: center; gap: 8px;
+}
+#toast.show { opacity: 1; transform: translateY(0); }
+
+/* ===== MODAL (EVENT DETAIL) ===== */
+.modal-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(15,25,45,0.55);
+  z-index: 100;
+  align-items: center; justify-content: center;
+  padding: 1rem;
+}
+.modal-overlay.open { display: flex; }
+.modal-box {
+  background: var(--card);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  width: 100%; max-width: 480px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+  animation: modalIn 0.25s ease;
+}
+@keyframes modalIn { from{opacity:0;transform:scale(0.96)} to{opacity:1;transform:scale(1)} }
+.modal-header {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  margin-bottom: 1rem;
+}
+.modal-title { font-size: 15px; font-weight: 600; color: var(--text-primary); line-height: 1.45; flex: 1; padding-right: 10px; }
+.modal-close {
+  background: none; border: none; cursor: pointer;
+  font-size: 20px; color: var(--text-muted);
+  line-height: 1; padding: 2px;
+  flex-shrink: 0;
+}
+.modal-close:hover { color: var(--text-primary); }
+.modal-row {
+  display: flex; gap: 10px; padding: 8px 0;
+  border-bottom: 0.5px solid var(--border);
+  font-size: 13px;
+}
+.modal-row:last-child { border-bottom: none; }
+.modal-row i { font-size: 15px; color: var(--navy-mid); flex-shrink: 0; margin-top: 1px; }
+.modal-row-label { color: var(--text-muted); min-width: 80px; font-size: 12px; }
+.modal-row-value { color: var(--text-primary); }
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 600px) {
+  .stats-grid { grid-template-columns: repeat(2, 1fr); padding: 1rem; }
+  .events-list, .search-area, .filter-row, .results-meta,
+  .cal-header, .cal-grid-wrap, .cal-legend, .budget-area,
+  .section-header { padding-left: 1rem; padding-right: 1rem; }
+  .app-header { padding: 0.875rem 1rem 0; }
+  .sync-bar { padding: 6px 1rem; }
+  .budget-donut-wrap { display: none; }
+  .tab-btn { padding: 10px 12px; font-size: 12px; }
+  .cal-day { min-height: 46px; }
+}
+</style>
+</head>
+<body>
+
+<div class="app-wrapper">
+  <!-- HEADER -->
+  <header class="app-header">
+    <div class="header-top">
+      <div class="header-logo">
+        <i class="ti ti-building-bank"></i>
+      </div>
+      <div class="header-text">
+        <h1>RTBS Activity Calendar</h1>
+        <p>คณะบริหารธุรกิจ มทร.ธัญบุรี — ปีงบประมาณ 2568-2569</p>
+      </div>
+      <div class="header-right">
+        <div class="live-badge">
+          <span class="live-dot"></span>
+          Google Sheets
+        </div>
+        <div class="sync-info">
+          <i class="ti ti-clock" style="font-size:11px"></i>
+          <span id="last-sync">ยังไม่ได้ซิงค์</span>
+        </div>
+      </div>
+    </div>
+    <nav class="tab-bar" role="tablist">
+      <button class="tab-btn active" role="tab" aria-selected="true"  onclick="switchTab('summary',this)"><i class="ti ti-layout-dashboard"></i> ภาพรวม</button>
+      <button class="tab-btn" role="tab" onclick="switchTab('search',this)"><i class="ti ti-search"></i> ค้นหา</button>
+      <button class="tab-btn" role="tab" onclick="switchTab('calendar',this)"><i class="ti ti-calendar-month"></i> ปฏิทิน</button>
+      <button class="tab-btn" role="tab" onclick="switchTab('budget',this)"><i class="ti ti-chart-bar"></i> งบประมาณ</button>
+    </nav>
+  </header>
+
+  <!-- SYNC BAR -->
+  <div class="sync-bar">
+    <div class="sync-bar-text">
+      <i class="ti ti-table"></i>
+      <span id="sync-status">พร้อมซิงค์ข้อมูลจาก Google Sheets</span>
+    </div>
+    <button class="sync-btn" id="sync-btn" onclick="fetchSheetData()">
+      <i class="ti ti-refresh" id="sync-icon"></i> รีเฟรช
+    </button>
+  </div>
+
+  <!-- TAB: SUMMARY -->
+  <section id="tab-summary" class="tab-content active" role="tabpanel">
+    <div class="stats-grid" id="stats-grid"></div>
+    <div class="section-header">
+      <div class="section-title"><i class="ti ti-calendar-event"></i> กิจกรรมที่กำลังจะมาถึง</div>
+      <a class="section-link" onclick="switchTab('search', document.querySelectorAll('.tab-btn')[1])">
+        ดูทั้งหมด <i class="ti ti-arrow-right"></i>
+      </a>
+    </div>
+    <div class="events-list" id="upcoming-list"></div>
+  </section>
+
+  <!-- TAB: SEARCH -->
+  <section id="tab-search" class="tab-content" role="tabpanel">
+    <div class="search-area">
+      <div class="search-wrap">
+        <i class="ti ti-search search-icon"></i>
+        <input type="search" id="search-input" class="search-input"
+          placeholder="ค้นหาโครงการ ผู้รับผิดชอบ หรือวันที่..."
+          oninput="renderSearch()" autocomplete="off">
+      </div>
+    </div>
+    <div class="filter-row" id="filter-row"></div>
+    <div class="results-meta" id="results-meta"></div>
+    <div class="events-list" id="search-results"></div>
+  </section>
+
+  <!-- TAB: CALENDAR -->
+  <section id="tab-calendar" class="tab-content" role="tabpanel">
+    <div class="cal-header">
+      <button class="cal-nav-btn" onclick="changeMonth(-1)" aria-label="เดือนก่อน"><i class="ti ti-chevron-left"></i></button>
+      <div class="cal-title" id="cal-title"></div>
+      <button class="cal-nav-btn" onclick="changeMonth(1)" aria-label="เดือนถัดไป"><i class="ti ti-chevron-right"></i></button>
+    </div>
+    <div class="cal-grid-wrap">
+      <div class="cal-weekdays">
+        <div class="cal-wday" style="color:#c0392b">อา</div>
+        <div class="cal-wday">จ</div><div class="cal-wday">อ</div>
+        <div class="cal-wday">พ</div><div class="cal-wday">พฤ</div>
+        <div class="cal-wday">ศ</div>
+        <div class="cal-wday" style="color:var(--navy-mid)">ส</div>
+      </div>
+      <div class="cal-days" id="cal-days"></div>
+    </div>
+    <div id="cal-popup-wrap"></div>
+    <div class="cal-legend">
+      <div class="cal-legend-item"><span class="dot dot-project" style="width:8px;height:8px"></span> โครงการ</div>
+      <div class="cal-legend-item"><span class="dot dot-exam" style="width:8px;height:8px"></span> สอบ</div>
+      <div class="cal-legend-item"><span class="dot dot-activity" style="width:8px;height:8px"></span> กิจกรรมนักศึกษา</div>
+      <div class="cal-legend-item"><span class="dot dot-holiday" style="width:8px;height:8px"></span> วันหยุด / พิธีการ</div>
+    </div>
+  </section>
+
+  <!-- TAB: BUDGET -->
+  <section id="tab-budget" class="tab-content" role="tabpanel">
+    <div class="budget-area">
+      <div class="budget-hero">
+        <div class="budget-hero-left">
+          <div class="label">งบประมาณรายได้รวมที่ได้รับจัดสรร</div>
+          <div class="amount" id="budget-total">—</div>
+          <div class="sub" id="budget-sub">—</div>
+        </div>
+        <div class="budget-donut-wrap">
+          <canvas id="donut-chart" width="80" height="80" aria-label="สัดส่วนงบประมาณ"></canvas>
+        </div>
+      </div>
+      <div class="section-title" style="margin-bottom:12px">
+        <i class="ti ti-list-details"></i> รายละเอียดงบประมาณแต่ละโครงการ
+      </div>
+      <div class="budget-list" id="budget-list"></div>
+    </div>
+  </section>
+
+  <footer class="app-footer">
+    คณะบริหารธุรกิจ มหาวิทยาลัยเทคโนโลยีราชมงคลธัญบุรี · ข้อมูลซิงค์จาก Google Sheets อัตโนมัติ
+  </footer>
+</div>
+
+<!-- EVENT DETAIL MODAL -->
+<div class="modal-overlay" id="modal" onclick="closeModal(event)">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title"></div>
+      <button class="modal-close" onclick="closeModalDirect()"><i class="ti ti-x"></i></button>
+    </div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"><i class="ti ti-check"></i> <span id="toast-msg"></span></div>
+
+<script>
+/* ============================================================
+   CONFIG — แก้ไข SHEET_ID ตาม Google Sheets ของคุณ
+   ต้องแชร์ Sheet เป็น "Anyone with the link can view"
+   ============================================================ */
+const SHEET_ID = '1NIlPq3CQVKElpL-IJsr665j0eauDjRvypTo-BAGcb18';
+const SHEET_NAME_PROJECT = 'ปฏิทินแนวตั้ง';
+
+/* ============================================================
+   STATIC DATA (Fallback + Calendar events)
+   ============================================================ */
+const STATIC_PROJECTS = [
+  {id:1,  name:'โครงการแนะแนวการศึกษาต่อระดับอุดมศึกษา',               budget:117400,  owner:'รองคณบดีฝ่ายพัฒนา นศ.',            dateStr:'ต.ค. 2568 – ก.ค. 2569', month:10, year:2568, type:'project', place:''},
+  {id:2,  name:'สัมมนาแนวทางการพัฒนาและขับเคลื่อนตามยุทธศาสตร์ ระยะที่ 1',budget:322100,  owner:'รองคณบดีฝ่ายบริหาร',               dateStr:'13-14 พ.ย. 2568',        month:11, year:2568, type:'project', place:''},
+  {id:3,  name:'ปฐมนิเทศ นศ. สหกิจศึกษา',                                budget:0,       owner:'ผช.สหกิจศึกษา',                    dateStr:'17-18 พ.ย. 2568',        month:11, year:2568, type:'project', place:''},
+  {id:4,  name:'อบรมขับเคลื่อนการขอตำแหน่งทางวิชาการ ระยะที่ 1',          budget:230500,  owner:'รองคณบดีฝ่ายวิจัยพัฒนาและบริการวิชาการ', dateStr:'18 พ.ย. 2568', month:11, year:2568, type:'project', place:''},
+  {id:5,  name:'โครงการแข่งขันกีฬาบัวน้ำเงินเกมส์',                        budget:447200,  owner:'หัวหน้างานกีฬา',                   dateStr:'26 พ.ย. – 6 ธ.ค. 2568', month:11, year:2568, type:'project', place:''},
+  {id:6,  name:'RTBS Open House 2026',                                    budget:400400,  owner:'สาขาธุรกิจระหว่างประเทศและโลจิสติกส์',dateStr:'27-28 พ.ย. 2568',       month:11, year:2568, type:'project', place:''},
+  {id:7,  name:'พัฒนาทักษะนักวิจัยเชิงนวัตกรรม ระยะที่ 1',               budget:179300,  owner:'ฝ่ายวิจัย',                         dateStr:'1 ธ.ค. 2568',           month:12, year:2568, type:'project', place:''},
+  {id:8,  name:'พัฒนาความรู้พื้นฐานในการทำวิจัยเพื่อพัฒนางาน',            budget:43000,   owner:'ฝ่ายบริหาร',                        dateStr:'2-3 ธ.ค. 2568',         month:12, year:2568, type:'project', place:''},
+  {id:9,  name:'พัฒนาบุคลากรสายวิชาการและสายสนับสนุน เพิ่มศักยภาพการปฏิบัติงาน', budget:718400, owner:'รองคณบดีฝ่ายบริหาร', dateStr:'7-9 ม.ค. 2569', month:1, year:2569, type:'project', place:''},
+  {id:10, name:'สัมมนาและแข่งขันทักษะวิชาการ 9 มทร. ครั้งที่ 13',          budget:309100,  owner:'สาขาวิชาการบัญชี',                  dateStr:'28-30 ม.ค. 2569',       month:1,  year:2569, type:'project', place:''},
+  {id:11, name:'นิทรรศการ Business Day 2569',                             budget:296400,  owner:'สาขาวิชาการจัดการ',                 dateStr:'3-4 ก.พ. 2569',         month:2,  year:2569, type:'project', place:''},
+  {id:12, name:'เผยแพร่ศิลปวัฒนธรรมไทยและนานาชาติ',                       budget:109200,  owner:'หน.งานศิลปวัฒนธรรม',               dateStr:'5 ก.พ. 2569',           month:2,  year:2569, type:'project', place:''},
+  {id:14, name:'Talent Development พัฒนาศักยภาพบุคลากร (3 ระยะ)',           budget:219400,  owner:'ผช.คณบดีฝ่ายพัฒนาบุคลากร',          dateStr:'31 มี.ค. / 1 พ.ค. / 25-26 มิ.ย. 2569', month:3, year:2569, type:'project', place:'ระยะ 1-2: คณะ, ระยะ 3: ต่างจังหวัด'},
+  {id:19, name:'พัฒนาการทำงานด้วยระบบเทคโนโลยีสารสนเทศ',                  budget:34500,   owner:'รองคณบดีฝ่ายบริหาร',               dateStr:'22 เม.ย. 2569',         month:4,  year:2569, type:'project', place:'คณะบริหารฯ'},
+  {id:21, name:'อบรม EdPEx การบริหารจัดการองค์กรสู่ความเป็นเลิศ',          budget:462500,  owner:'งานประกันคุณภาพการศึกษา',            dateStr:'16-17 มี.ค. / 5-6 พ.ค. 2569', month:3, year:2569, type:'project', place:'คณะบริหารฯ'},
+  {id:22, name:'อบรมขับเคลื่อนการขอตำแหน่งทางวิชาการ ระยะที่ 2',           budget:0,       owner:'รองคณบดีฝ่ายวิจัย',                dateStr:'11 พ.ค. 2569',          month:5,  year:2569, type:'project', place:'คณะบริหารฯ'},
+  {id:23, name:'พัฒนาศักยภาพบุคลากรในการปฏิบัติงานที่มีประสิทธิภาพ',       budget:42300,   owner:'ผช.คณบดีฝ่ายพัฒนาบุคลากร',          dateStr:'12 พ.ค. 2569',          month:5,  year:2569, type:'project', place:'คณะบริหารฯ'},
+  {id:25, name:'อบรมสมรรถนะอาจารย์ด้านการสอนเชิงนวัตกรรม (AI for Teacher, 3 ระยะ)', budget:227600, owner:'รองคณบดีฝ่ายวิชาการ', dateStr:'15 พ.ค. / 28-29 พ.ค. / 22 มิ.ย. 2569', month:5, year:2569, type:'project', place:'คณะบริหารฯ'},
+  {id:26, name:'ทบทวนระบบประกันคุณภาพและจัดทำแผนพัฒนา',                   budget:693800,  owner:'งานประกันคุณภาพการศึกษา',            dateStr:'18-20 พ.ค. 2569',       month:5,  year:2569, type:'project', place:'ต่างจังหวัด'},
+  {id:29, name:'SMART PLAN วางแผนกิจกรรมอย่างมีเป้าหมาย',                  budget:212500,  owner:'รองคณบดีฝ่ายพัฒนา นศ.',            dateStr:'10-12 มิ.ย. 2569',      month:6,  year:2569, type:'project', place:'ต่างจังหวัด'},
+  {id:30, name:'สัมมนาแผน ระยะที่ 2',                                      budget:0,       owner:'รองคณบดีฝ่ายบริหาร',               dateStr:'15-16 มิ.ย. 2569',      month:6,  year:2569, type:'project', place:'ต่างจังหวัด'},
+  {id:31, name:'Hackathon นวัตกรรมกระบวนการทำงาน',                          budget:146000,  owner:'รองคณบดีฝ่ายบริหาร',               dateStr:'18 มิ.ย. 2569',         month:6,  year:2569, type:'project', place:'คณะบริหารฯ'},
+  {id:35, name:'พัฒนาทักษะสื่อสารภาษาอังกฤษเชิงวิชาชีพสำหรับบุคลากร',      budget:141600,  owner:'ผศ.ดร.กนกพร ชัยประสิทธ์',           dateStr:'2-3 ก.ค. 2569',         month:7,  year:2569, type:'project', place:'ต่างจังหวัด'},
+  /* สอบ */
+  {id:101, name:'สอบกลางภาค 2/2568',    budget:0, owner:'มหาวิทยาลัย', dateStr:'19-25 ม.ค. 2569 และ 31 ม.ค.-1 ก.พ.', month:1, year:2569, type:'exam', place:''},
+  {id:102, name:'สอบปลายภาค 2/2568',    budget:0, owner:'มหาวิทยาลัย', dateStr:'19-20 และ 23-26 มี.ค. 2569', month:3, year:2569, type:'exam', place:''},
+  {id:103, name:'สอบกลางภาค 1/2569',    budget:0, owner:'มหาวิทยาลัย', dateStr:'29 ส.ค. – 6 ก.ย. 2569', month:8, year:2569, type:'exam', place:''},
+  {id:104, name:'สอบปลายภาค 1/2569',    budget:0, owner:'มหาวิทยาลัย', dateStr:'26 ต.ค. – 8 พ.ย. 2569',  month:10, year:2569, type:'exam', place:''},
+  /* กิจกรรมนักศึกษา */
+  {id:200, name:'กีฬา 9 ราช (มทร.แห่งประเทศไทย ครั้งที่ 40)', budget:0, owner:'มหาวิทยาลัย', dateStr:'9-14 ก.พ. 2569', month:2, year:2569, type:'activity', place:'มทร.พระนคร'},
+  {id:201, name:'เสริมสร้างผู้นำสโมสรนักศึกษา',               budget:0, owner:'ฝ่ายพัฒนา นศ.', dateStr:'23-25 เม.ย. 2569', month:4, year:2569, type:'activity', place:'พัทยา'},
+  {id:202, name:'ปฐมนิเทศนักศึกษาใหม่ ปี 2569 (คณะ)',         budget:0, owner:'คณะบริหารธุรกิจ', dateStr:'27 มิ.ย. 2569', month:6, year:2569, type:'activity', place:'หอประชุมใหญ่'},
+  {id:203, name:'เปิดภาคเรียน 1/2569',                        budget:0, owner:'มหาวิทยาลัย', dateStr:'6 ก.ค. 2569', month:7, year:2569, type:'activity', place:''},
+  {id:204, name:'RTBS Freshy Day 2026',                       budget:0, owner:'สโมสรนักศึกษา', dateStr:'11-12 ก.ค. 2569', month:7, year:2569, type:'activity', place:'อาคารยิมเนเซียม'},
+  {id:205, name:'ADMIN GAMES ประจำปีการศึกษา 2569',            budget:0, owner:'สโมสรนักศึกษา', dateStr:'13-20 ก.ย. 2569', month:9, year:2569, type:'activity', place:'สนามกีฬา'},
+  {id:206, name:'บัวน้ำเงินเกมส์ ครั้งที่ 32',                 budget:0, owner:'มหาวิทยาลัย', dateStr:'2-12 ธ.ค. 2569', month:12, year:2569, type:'activity', place:''},
+];
+
+/* Calendar day events map — key: YYYY-MM-DD (CE) */
+const CAL_EVENTS = {
+  '2026-01-07':['พัฒนาบุคลากรสายวิชาการและสายสนับสนุน (ว.1)'],
+  '2026-01-08':['พัฒนาบุคลากรสายวิชาการและสายสนับสนุน (ว.2)'],
+  '2026-01-09':['พัฒนาบุคลากรสายวิชาการและสายสนับสนุน (ว.3)'],
+  '2026-01-19':['สอบกลางภาค 2/2568'],
+  '2026-01-20':['สอบกลางภาค 2/2568'],
+  '2026-01-21':['สอบกลางภาค 2/2568'],
+  '2026-01-22':['สอบกลางภาค 2/2568'],
+  '2026-01-23':['สอบกลางภาค 2/2568'],
+  '2026-01-28':['สัมมนาทักษะวิชาการ 9 มทร.'],
+  '2026-01-29':['สัมมนาทักษะวิชาการ 9 มทร.'],
+  '2026-01-30':['สัมมนาทักษะวิชาการ 9 มทร.'],
+  '2026-01-31':['สอบกลางภาค ภาคพิเศษ'],
+  '2026-02-01':['สอบกลางภาค ภาคพิเศษ'],
+  '2026-02-03':['นิทรรศการ Business Day 2569'],
+  '2026-02-04':['นิทรรศการ Business Day 2569'],
+  '2026-02-05':['เผยแพร่ศิลปวัฒนธรรมไทยและนานาชาติ'],
+  '2026-02-09':['กีฬา 9 ราช (มทร.แห่งประเทศไทย)'],
+  '2026-02-10':['กีฬา 9 ราช (มทร.แห่งประเทศไทย)'],
+  '2026-02-11':['กีฬา 9 ราช (มทร.แห่งประเทศไทย)'],
+  '2026-02-12':['กีฬา 9 ราช (มทร.แห่งประเทศไทย)'],
+  '2026-02-13':['กีฬา 9 ราช (มทร.แห่งประเทศไทย)'],
+  '2026-02-14':['กีฬา 9 ราช (มทร.แห่งประเทศไทย)'],
+  '2026-03-16':['อบรม EdPEx ระยะที่ 1 (ว.1)'],
+  '2026-03-17':['อบรม EdPEx ระยะที่ 1 (ว.2)'],
+  '2026-03-19':['สอบปลายภาค 2/2568'],
+  '2026-03-20':['สอบปลายภาค 2/2568'],
+  '2026-03-23':['สอบปลายภาค 2/2568'],
+  '2026-03-24':['สอบปลายภาค 2/2568'],
+  '2026-03-25':['สอบปลายภาค 2/2568'],
+  '2026-03-26':['สอบปลายภาค 2/2568'],
+  '2026-03-31':['Talent Development ระยะที่ 1 (สายวิชาการ)'],
+  '2026-04-01':['ปัจฉิมนิเทศ นศ. ปีการศึกษา 2568'],
+  '2026-04-02':['ปฐมนิเทศสหกิจศึกษาฤดูร้อน/2568'],
+  '2026-04-03':['โครงการ KM'],
+  '2026-04-06':['วันจักรี (หยุดราชการ)'],
+  '2026-04-08':['กบค. ให้ความรู้พนักงานสายสนับสนุน'],
+  '2026-04-13':['วันสงกรานต์ (หยุดราชการ)'],
+  '2026-04-14':['วันสงกรานต์ (หยุดราชการ)'],
+  '2026-04-15':['วันสงกรานต์ (หยุดราชการ)'],
+  '2026-04-22':['พัฒนาการทำงานด้วยระบบเทคโนโลยีสารสนเทศ'],
+  '2026-04-23':['เสริมสร้างผู้นำสโมสรนักศึกษา (ว.1)'],
+  '2026-04-24':['เสริมสร้างผู้นำสโมสรนักศึกษา (ว.2)'],
+  '2026-04-25':['เสริมสร้างผู้นำสโมสรนักศึกษา (ว.3)'],
+  '2026-04-30':['Talent Development ระยะที่ 2 (ว.1)'],
+  '2026-05-01':['Talent Development ระยะที่ 2 (ว.2)', 'วันแรงงานแห่งชาติ'],
+  '2026-05-04':['วันฉัตรมงคล (หยุดราชการ)'],
+  '2026-05-05':['อบรม EdPEx ระยะที่ 2 (ว.1)'],
+  '2026-05-06':['อบรม EdPEx ระยะที่ 2 (ว.2)'],
+  '2026-05-11':['อบรมขอตำแหน่งทางวิชาการ ระยะที่ 2 (โดย ศ.อลงกลด)'],
+  '2026-05-12':['พัฒนาศักยภาพบุคลากรในการปฏิบัติงาน'],
+  '2026-05-13':['วันพืชมงคล (หยุดราชการ)'],
+  '2026-05-14':['พัฒนาศักยภาพวิจัย ระยะที่ 2 (โดย ศ.วธนน์)'],
+  '2026-05-15':['AI for Innovative Teacher (ระยะที่ 1)'],
+  '2026-05-18':['ทบทวนระบบประกันคุณภาพ ระยะที่ 1 (ว.1)'],
+  '2026-05-19':['ทบทวนระบบประกันคุณภาพ ระยะที่ 1 (ว.2)'],
+  '2026-05-20':['ทบทวนระบบประกันคุณภาพ ระยะที่ 1 (ว.3)'],
+  '2026-05-28':['อบรมสมรรถนะอาจารย์ ระยะที่ 2 (ว.1)'],
+  '2026-05-29':['อบรมสมรรถนะอาจารย์ ระยะที่ 2 (ว.2)'],
+  '2026-06-01':['วันหยุดชดเชยวิสาขบูชา'],
+  '2026-06-03':['วันเฉลิมพระชนมพรรษา สมเด็จพระนางเจ้าสุทิดา (หยุด)'],
+  '2026-06-10':['SMART PLAN ค่ายวางแผนกิจกรรม (ว.1)'],
+  '2026-06-11':['SMART PLAN ค่ายวางแผนกิจกรรม (ว.2)'],
+  '2026-06-12':['SMART PLAN ค่ายวางแผนกิจกรรม (ว.3)'],
+  '2026-06-15':['สัมมนาแผน ระยะที่ 2 (ว.1)'],
+  '2026-06-16':['สัมมนาแผน ระยะที่ 2 (ว.2)'],
+  '2026-06-18':['Hackathon นวัตกรรมกระบวนการทำงาน'],
+  '2026-06-22':['อบรมสมรรถนะอาจารย์ ระยะที่ 3'],
+  '2026-06-23':['อบรม AACSB โดย ศ.ดร.รุธิร์ พนมยงค์'],
+  '2026-06-24':['ปฐมนิเทศสหกิจศึกษา 1/2569'],
+  '2026-06-25':['Talent Development ระยะที่ 3 (ว.1)'],
+  '2026-06-26':['Talent Development ระยะที่ 3 (ว.2)'],
+  '2026-06-27':['ปฐมนิเทศนักศึกษาใหม่ ปีการศึกษา 2569 (รอบคณะ)'],
+  '2026-06-29':['ปฐมนิเทศนักศึกษาใหม่ ปีการศึกษา 2569 (รอบมหาวิทยาลัย)'],
+  '2026-07-02':['พัฒนาทักษะสื่อสารภาษาอังกฤษเชิงวิชาชีพ (ว.1)'],
+  '2026-07-03':['พัฒนาทักษะสื่อสารภาษาอังกฤษเชิงวิชาชีพ (ว.2)'],
+  '2026-07-06':['เปิดภาคเรียน 1/2569'],
+  '2026-07-11':['RTBS Freshy Day 2026 (ว.1)'],
+  '2026-07-12':['RTBS Freshy Day 2026 (ว.2)'],
+  '2026-07-24':['โครงการแห่เทียน'],
+  '2026-07-25':['ประกวดแข่งขันทูตกิจกรรมคณะ (ว.1)'],
+  '2026-07-26':['ประกวดแข่งขันทูตกิจกรรมคณะ (ว.2)'],
+  '2026-07-28':['วันเฉลิมพระชนมพรรษา ร.10 (หยุดราชการ)'],
+  '2026-07-29':['วันอาสาฬหบูชา (หยุดราชการ)'],
+  '2026-08-12':['วันแม่แห่งชาติ (หยุดราชการ)'],
+  '2026-08-29':['สอบกลางภาค 1/2569'],
+  '2026-08-30':['สอบกลางภาค 1/2569'],
+  '2026-08-31':['สอบกลางภาค 1/2569'],
+  '2026-09-01':['สอบกลางภาค 1/2569'],
+  '2026-09-02':['สอบกลางภาค 1/2569'],
+  '2026-09-03':['สอบกลางภาค 1/2569'],
+  '2026-09-04':['สอบกลางภาค 1/2569'],
+  '2026-09-05':['สอบกลางภาค 1/2569'],
+  '2026-09-06':['สอบกลางภาค 1/2569'],
+  '2026-09-13':['ADMIN GAMES 2569'],
+  '2026-09-14':['ADMIN GAMES 2569'],
+  '2026-09-15':['ADMIN GAMES 2569'],
+  '2026-09-16':['ADMIN GAMES 2569'],
+  '2026-09-17':['ADMIN GAMES 2569'],
+  '2026-09-18':['ADMIN GAMES 2569'],
+  '2026-09-19':['ADMIN GAMES 2569'],
+  '2026-09-20':['ADMIN GAMES 2569 (พิธีเปิด-ปิด)'],
+};
+
+const HOLIDAYS_CE = ['2026-01-01','2026-04-06','2026-04-13','2026-04-14','2026-04-15',
+  '2026-05-04','2026-05-13','2026-06-01','2026-06-03','2026-07-28','2026-07-29','2026-08-12'];
+
+/* ============================================================
+   APP STATE
+   ============================================================ */
+const MONTHS_TH_SHORT = ['','ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const MONTHS_TH_FULL  = ['','มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+
+let projects = [...STATIC_PROJECTS];
+let searchQ = '';
+let searchFilter = 'all';
+let calMonth = new Date().getMonth() + 1;
+let calYear = new Date().getFullYear() + 543;
+let selectedDateKey = null;
+
+/* ============================================================
+   HELPERS
+   ============================================================ */
+function fmtBudget(n) {
+  if (!n || n === 0) return null;
+  return n.toLocaleString('th-TH') + ' บาท';
+}
+
+function tagHTML(type) {
+  const map = {project:'โครงการ', exam:'สอบ', activity:'กิจกรรม', holiday:'วันหยุด'};
+  return `<span class="event-tag tag-${type}">${map[type]||type}</span>`;
+}
+
+function getDotClass(evtName) {
+  if (evtName.includes('สอบ')) return 'dot-exam';
+  if (evtName.includes('หยุด') || evtName.includes('วันเฉลิม') || evtName.includes('วันจักรี') || evtName.includes('วันสงกรานต์') || evtName.includes('วันฉัตร') || evtName.includes('วันพืช') || evtName.includes('วันแม่') || evtName.includes('วันอาสาฬห')) return 'dot-holiday';
+  if (evtName.includes('กีฬา') || evtName.includes('Freshy') || evtName.includes('ADMIN') || evtName.includes('ปฐมนิเทศนักศึกษาใหม่') || evtName.includes('เปิดภาค')) return 'dot-activity';
+  return 'dot-project';
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  if (btn) { btn.classList.add('active'); }
+  if (id === 'calendar') renderCalendar();
+  if (id === 'budget') renderBudget();
+  if (id === 'search') renderSearch();
+}
+
+/* ============================================================
+   SUMMARY TAB
+   ============================================================ */
+function renderSummary() {
+  const now = new Date();
+  const nowMonth = now.getMonth() + 1;
+  const nowYearBE = now.getFullYear() + 543;
+
+  const budgeted = projects.filter(p => p.type === 'project');
+  const total = budgeted.reduce((s,p) => s + (p.budget||0), 0);
+  const totalWithBudget = budgeted.filter(p => p.budget > 0).length;
+
+  document.getElementById('stats-grid').innerHTML = `
+    <div class="stat-card">
+      <div class="stat-label"><i class="ti ti-clipboard-list"></i> โครงการทั้งหมด</div>
+      <div class="stat-value">${budgeted.length}</div>
+      <div class="stat-sub">ปีงบประมาณ 2568-2569</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label"><i class="ti ti-coin"></i> งบประมาณรวม</div>
+      <div class="stat-value">${(total/1000000).toFixed(2)}<span style="font-size:14px;font-weight:400;color:var(--text-secondary)"> ล้านบาท</span></div>
+      <div class="stat-sub">${totalWithBudget} โครงการที่มีงบ</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label"><i class="ti ti-calendar-event"></i> กิจกรรมนักศึกษา</div>
+      <div class="stat-value">${projects.filter(p=>p.type==='activity').length}</div>
+      <div class="stat-sub">รายการกิจกรรม</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label"><i class="ti ti-school"></i> กำหนดสอบ</div>
+      <div class="stat-value">${projects.filter(p=>p.type==='exam').length}</div>
+      <div class="stat-sub">ช่วงสอบ</div>
+    </div>
+  `;
+
+  const upcoming = projects
+    .filter(p => p.year > nowYearBE || (p.year === nowYearBE && p.month >= nowMonth))
+    .slice(0, 10);
+
+  document.getElementById('upcoming-list').innerHTML = upcoming.length ? upcoming.map(p => eventCardHTML(p)).join('') :
+    `<div class="empty-state"><i class="ti ti-calendar-off"></i><p>ไม่พบกิจกรรมที่กำลังจะมาถึง</p></div>`;
+}
+
+function eventCardHTML(p) {
+  const budgetBadge = p.budget ? `<span class="event-budget"><i class="ti ti-coin"></i>${fmtBudget(p.budget)}</span>` : '';
+  const place = p.place ? `<span><i class="ti ti-map-pin"></i>${p.place}</span>` : '';
+  return `
+    <div class="event-card" onclick="openModal(${p.id})">
+      <div class="event-date-col">
+        <div class="date-month">${MONTHS_TH_SHORT[p.month]}</div>
+        <div class="date-year">${String(p.year).slice(-2)}</div>
+      </div>
+      <div class="event-body">
+        <div class="event-title">${p.name}</div>
+        <div class="event-meta">${tagHTML(p.type)}${budgetBadge}</div>
+        <div class="event-footer">
+          ${p.owner ? `<span><i class="ti ti-user"></i>${p.owner}</span>` : ''}
+          ${place}
+        </div>
+      </div>
+    </div>`;
+}
+
+/* ============================================================
+   SEARCH TAB
+   ============================================================ */
+function renderSearch() {
+  const filters = ['all','project','exam','activity'];
+  const labels = {all:'ทั้งหมด', project:'โครงการ', exam:'สอบ', activity:'กิจกรรม'};
+
+  const filtered = projects.filter(p => {
+    const q = searchQ.toLowerCase();
+    const matchQ = !q ||
+      p.name.toLowerCase().includes(q) ||
+      (p.owner||'').toLowerCase().includes(q) ||
+      p.dateStr.includes(q) ||
+      (p.place||'').toLowerCase().includes(q);
+    return matchQ && (searchFilter === 'all' || p.type === searchFilter);
+  });
+
+  document.getElementById('filter-row').innerHTML = filters.map(f =>
+    `<button class="chip ${searchFilter===f?'active':''}" onclick="setFilter('${f}')">${labels[f]}</button>`
+  ).join('');
+
+  document.getElementById('results-meta').innerHTML =
+    `พบ <strong>${filtered.length}</strong> รายการ${searchQ ? ` สำหรับ "<strong>${searchQ}</strong>"` : ''}`;
+
+  document.getElementById('search-results').innerHTML = filtered.length
+    ? filtered.map(p => eventCardHTML(p)).join('')
+    : `<div class="empty-state"><i class="ti ti-search-off"></i><p>ไม่พบรายการที่ตรงกับการค้นหา</p></div>`;
+}
+
+function setFilter(f) { searchFilter = f; renderSearch(); }
+
+document.addEventListener('input', e => {
+  if (e.target.id === 'search-input') {
+    searchQ = e.target.value;
+    renderSearch();
+  }
+});
+
+/* ============================================================
+   CALENDAR TAB
+   ============================================================ */
+function renderCalendar() {
+  const yearCE = calYear - 543;
+  document.getElementById('cal-title').textContent = `${MONTHS_TH_FULL[calMonth]} ${calYear}`;
+
+  const firstDOW = new Date(yearCE, calMonth - 1, 1).getDay();
+  const daysCount = new Date(yearCE, calMonth, 0).getDate();
+  const todayCE = new Date();
+
+  let html = '';
+  for (let i = 0; i < firstDOW; i++) html += `<div class="cal-day empty"></div>`;
+
+  for (let d = 1; d <= daysCount; d++) {
+    const key = `${yearCE}-${String(calMonth).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const evts = CAL_EVENTS[key] || [];
+    const isHol = HOLIDAYS_CE.includes(key);
+    const isToday = todayCE.getFullYear()===yearCE && todayCE.getMonth()+1===calMonth && todayCE.getDate()===d;
+    const isSun = new Date(yearCE, calMonth-1, d).getDay() === 0;
+    const isSat = new Date(yearCE, calMonth-1, d).getDay() === 6;
+    const isSelected = selectedDateKey === key;
+
+    const cls = ['cal-day',
+      evts.length ? 'has-events' : '',
+      isHol ? 'is-holiday' : '',
+      isToday ? 'today' : '',
+      isSun ? 'is-sunday' : '',
+      isSat ? 'is-saturday' : '',
+      isSelected ? 'selected' : ''
+    ].filter(Boolean).join(' ');
+
+    const dots = evts.slice(0,4).map(e => `<span class="dot ${getDotClass(e)}"></span>`).join('');
+    html += `<div class="${cls}" onclick="selectDate('${key}')"><div class="cal-day-num">${d}</div><div class="cal-dot-row">${dots}</div></div>`;
+  }
+
+  document.getElementById('cal-days').innerHTML = html;
+
+  // Popup
+  const popupWrap = document.getElementById('cal-popup-wrap');
+  if (selectedDateKey && CAL_EVENTS[selectedDateKey]) {
+    const parts = selectedDateKey.split('-');
+    const dayNum = parseInt(parts[2]);
+    const monthIdx = parseInt(parts[1]);
+    const rows = CAL_EVENTS[selectedDateKey].map(e =>
+      `<div class="cal-event-row"><span class="cal-event-dot ${getDotClass(e)}"></span>${e}</div>`
+    ).join('');
+    popupWrap.innerHTML = `
+      <div class="cal-popup">
+        <div class="cal-popup-title"><i class="ti ti-calendar"></i> วันที่ ${dayNum} ${MONTHS_TH_FULL[monthIdx]} ${calYear}</div>
+        ${rows}
+      </div>`;
+  } else {
+    popupWrap.innerHTML = '';
+  }
+}
+
+function selectDate(key) {
+  selectedDateKey = selectedDateKey === key ? null : key;
+  renderCalendar();
+}
+
+function changeMonth(dir) {
+  calMonth += dir;
+  if (calMonth < 1) { calMonth = 12; calYear--; }
+  if (calMonth > 12) { calMonth = 1; calYear++; }
+  selectedDateKey = null;
+  renderCalendar();
+}
+
+/* ============================================================
+   BUDGET TAB
+   ============================================================ */
+function renderBudget() {
+  const budgeted = projects.filter(p => p.budget > 0).sort((a,b) => b.budget - a.budget);
+  const total = budgeted.reduce((s,p) => s + p.budget, 0);
+  const maxAmt = budgeted[0]?.budget || 1;
+
+  document.getElementById('budget-total').textContent = total.toLocaleString('th-TH') + ' บาท';
+  document.getElementById('budget-sub').textContent = `${budgeted.length} โครงการ · ปีงบประมาณ 2569`;
+
+  // Donut chart
+  const canvas = document.getElementById('donut-chart');
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, 80, 80);
+  const cx = 40, cy = 40, r = 30, strokeW = 10;
+  const top5 = budgeted.slice(0,5);
+  const others = total - top5.reduce((s,p)=>s+p.budget,0);
+  const segments = [...top5.map(p=>p.budget), others > 0 ? others : null].filter(Boolean);
+  const colors = ['#2a4a7f','#c8960c','#4a7abf','#e8aa14','#90aad4','#ccc'];
+  let startAngle = -Math.PI / 2;
+  segments.forEach((val, i) => {
+    const sweep = (val / total) * 2 * Math.PI;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, startAngle, startAngle + sweep);
+    ctx.strokeStyle = colors[i] || '#999';
+    ctx.lineWidth = strokeW;
+    ctx.stroke();
+    startAngle += sweep;
+  });
+
+  document.getElementById('budget-list').innerHTML = budgeted.map(p => `
+    <div class="budget-row">
+      <div class="budget-row-top">
+        <div class="budget-row-name" title="${p.name}">${p.name}</div>
+        <div class="budget-row-amt">${p.budget.toLocaleString('th-TH')}</div>
+      </div>
+      <div class="bar-track">
+        <div class="bar-fill" style="width:${Math.round(p.budget/maxAmt*100)}%"></div>
+      </div>
+      <div class="budget-row-meta">
+        <span>${p.dateStr}</span>
+        ${p.owner ? `<span>${p.owner}</span>` : ''}
+      </div>
+    </div>
+  `).join('');
+}
+
+/* ============================================================
+   MODAL
+   ============================================================ */
+function openModal(id) {
+  const p = projects.find(x => x.id === id);
+  if (!p) return;
+  document.getElementById('modal-title').textContent = p.name;
+  document.getElementById('modal-body').innerHTML = `
+    <div class="modal-row"><i class="ti ti-tag"></i><span class="modal-row-label">ประเภท</span><span class="modal-row-value">${{project:'โครงการ',exam:'กำหนดสอบ',activity:'กิจกรรมนักศึกษา',holiday:'วันหยุด'}[p.type]||p.type}</span></div>
+    <div class="modal-row"><i class="ti ti-calendar"></i><span class="modal-row-label">วันที่</span><span class="modal-row-value">${p.dateStr}</span></div>
+    ${p.owner ? `<div class="modal-row"><i class="ti ti-user"></i><span class="modal-row-label">ผู้รับผิดชอบ</span><span class="modal-row-value">${p.owner}</span></div>` : ''}
+    ${p.budget ? `<div class="modal-row"><i class="ti ti-coin"></i><span class="modal-row-label">งบประมาณ</span><span class="modal-row-value" style="color:var(--navy);font-weight:600">${p.budget.toLocaleString('th-TH')} บาท</span></div>` : ''}
+    ${p.place ? `<div class="modal-row"><i class="ti ti-map-pin"></i><span class="modal-row-label">สถานที่</span><span class="modal-row-value">${p.place}</span></div>` : ''}
+  `;
+  document.getElementById('modal').classList.add('open');
+}
+
+function closeModal(e) {
+  if (e.target === document.getElementById('modal')) closeModalDirect();
+}
+function closeModalDirect() {
+  document.getElementById('modal').classList.remove('open');
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModalDirect(); });
+
+/* ============================================================
+   GOOGLE SHEETS FETCH
+   ต้องแชร์ Sheet เป็น "Anyone with the link can view"
+   ============================================================ */
+function fetchSheetData() {
+  const btn = document.getElementById('sync-btn');
+  const icon = document.getElementById('sync-icon');
+  btn.classList.add('loading');
+  btn.disabled = true;
+  document.getElementById('sync-status').textContent = 'กำลังโหลดข้อมูลจาก Google Sheets...';
+
+  const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(SHEET_NAME_PROJECT)}&r=${Date.now()}`;
+
+  fetch(url)
+    .then(r => {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.text();
+    })
+    .then(csv => {
+      const parsed = parseCSV(csv);
+      if (parsed.length > 2) {
+        const loaded = parseProjectRows(parsed);
+        if (loaded.length > 5) {
+          projects = mergeProjects(loaded);
+          showToast(`โหลดข้อมูลสำเร็จ ${loaded.length} รายการ`);
+          document.getElementById('sync-status').textContent = `โหลดจาก Sheets สำเร็จ — ${loaded.length} รายการ`;
+        } else {
+          document.getElementById('sync-status').textContent = 'ใช้ข้อมูล offline (Sheet ไม่มีสิทธิ์เข้าถึง)';
+        }
+      }
+    })
+    .catch(() => {
+      document.getElementById('sync-status').textContent = 'ไม่สามารถเชื่อมต่อ Sheets — ใช้ข้อมูล offline';
+    })
+    .finally(() => {
+      btn.classList.remove('loading');
+      btn.disabled = false;
+      const now = new Date().toLocaleTimeString('th-TH');
+      document.getElementById('last-sync').textContent = now;
+      renderAll();
+    });
+}
+
+/* Simple CSV parser (handles quoted fields) */
+function parseCSV(text) {
+  const rows = [];
+  const lines = text.split('\n');
+  for (const line of lines) {
+    if (!line.trim()) continue;
+    const cols = [];
+    let cur = '', inQ = false;
+    for (let i = 0; i < line.length; i++) {
+      const c = line[i];
+      if (c === '"') { inQ = !inQ; }
+      else if (c === ',' && !inQ) { cols.push(cur.trim()); cur = ''; }
+      else { cur += c; }
+    }
+    cols.push(cur.trim());
+    rows.push(cols);
+  }
+  return rows;
+}
+
+/* Parse project rows from Sheet (columns: ลำดับ, ชื่อ, งบ, ผู้รับผิดชอบ, วันที่, ผู้เข้าร่วม, สถานที่) */
+function parseProjectRows(rows) {
+  const result = [];
+  for (let i = 1; i < rows.length; i++) {
+    const r = rows[i];
+    const name = (r[1]||'').replace(/"/g,'').trim();
+    if (!name || name.includes('สอบ')) continue;
+    const budgetStr = (r[2]||'').replace(/[^\d]/g,'');
+    const budget = parseInt(budgetStr) || 0;
+    const owner = (r[3]||'').replace(/"/g,'').trim();
+    const dateStr = (r[4]||'').replace(/"/g,'').trim();
+    const place = (r[6]||'').replace(/"/g,'').trim();
+
+    // Parse month/year from dateStr
+    let month = 1; let year = 2569;
+    const mMatch = dateStr.match(/(ม\.ค\.|ก\.พ\.|มี\.ค\.|เม\.ย\.|พ\.ค\.|มิ\.ย\.|ก\.ค\.|ส\.ค\.|ก\.ย\.|ต\.ค\.|พ\.ย\.|ธ\.ค\.)/);
+    if (mMatch) {
+      const mMap = {'ม.ค.':1,'ก.พ.':2,'มี.ค.':3,'เม.ย.':4,'พ.ค.':5,'มิ.ย.':6,'ก.ค.':7,'ส.ค.':8,'ก.ย.':9,'ต.ค.':10,'พ.ย.':11,'ธ.ค.':12};
+      month = mMap[mMatch[1]] || 1;
+    }
+    const yMatch = dateStr.match(/256(\d)/);
+    if (yMatch) year = 2560 + parseInt(yMatch[1]);
+
+    const id = parseInt(r[0]) || (1000 + i);
+    result.push({ id, name, budget, owner, dateStr, month, year, type:'project', place });
+  }
+  return result;
+}
+
+/* Merge: prefer sheet data, keep static non-project entries */
+function mergeProjects(sheetData) {
+  const nonProject = STATIC_PROJECTS.filter(p => p.type !== 'project');
+  return [...sheetData, ...nonProject];
+}
+
+/* ============================================================
+   RENDER ALL
+   ============================================================ */
+function renderAll() {
+  renderSummary();
+  renderSearch();
+  renderCalendar();
+  renderBudget();
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+window.addEventListener('DOMContentLoaded', () => {
+  renderAll();
+  fetchSheetData();
+});
+</script>
+</body>
+</html>
